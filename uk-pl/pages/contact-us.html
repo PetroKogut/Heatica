@@ -898,7 +898,7 @@
 <div class="center"></div>
 </div>
 </div>
-</section><section class="mirror-section section" id="mirror-section-template--22785249640772__form"><link href="../../cdn/shop/t/4/assets/section-contact-form.v124756058432495035521719411873.css" media="all" rel="stylesheet" type="text/css"/>
+</section><section class="mirror-section section" id="mirror-section-template--22785249640772__form">
 <style>.section-template--22785249640772__form-padding {
     padding-top: 27px;
     padding-bottom: 27px;
@@ -910,29 +910,7 @@
       padding-bottom: 36px;
     }
   }</style><div class="color-scheme-1 gradient">
-<div class="contact page-width page-width--narrow section-template--22785249640772__form-padding"><h2 class="visually-hidden">Contact form</h2><form accept-charset="UTF-8" action="/contact" class="isolate scroll-trigger animate--slide-in" data-fallback="Не вдалося надіслати форму онлайн, тому відкриється ваш поштовий клієнт із готовим листом." data-mailto="shop@heatica.com" data-quote="Запит ціни: {product}" data-success="Дякуємо за звернення. Ми відповімо якнайшвидше." id="ContactForm" method="post"><input name="page" type="hidden" value="/uk-pl/pages/contact-us"/><div aria-hidden="true" class="visually-hidden"><input autocomplete="off" name="website" tabindex="-1" type="text"/></div><input name="lang" type="hidden" value="uk"/><input name="form_type" type="hidden" value="contact"/><input name="utf8" type="hidden" value="✓"/><div class="contact__fields">
-<div class="field">
-<input autocomplete="name" class="field__input" id="ContactForm-name" name="contact[Name]" placeholder="Name" type="text" value=""/>
-<label class="field__label" for="ContactForm-name">Name</label>
-</div>
-<div class="field field--with-error">
-<input aria-required="true" autocapitalize="off" autocomplete="email" class="field__input" id="ContactForm-email" name="contact[email]" placeholder="Email" spellcheck="false" type="email" value=""/>
-<label class="field__label" for="ContactForm-email">Email
-            <span aria-hidden="true">*</span></label></div>
-</div>
-<div class="field">
-<input autocomplete="tel" class="field__input" id="ContactForm-phone" name="contact[Phone number]" pattern="[0-9\-]*" placeholder="Phone number" type="tel" value=""/>
-<label class="field__label" for="ContactForm-phone">Phone number</label>
-</div>
-<div class="field">
-<textarea class="text-area field__input" id="ContactForm-body" name="contact[Comment]" placeholder="Comment" rows="10"></textarea>
-<label class="form__label field__label" for="ContactForm-body">Comment</label>
-</div>
-<div class="contact__button">
-<button class="button" type="submit">
-          Send
-        </button>
-</div></form></div>
+<div class="contact page-width page-width--narrow section-template--22785249640772__form-padding"><div data-mirror-contact-box="" style="display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:center"><a class="button button--primary" href="mailto:shop@heatica.com">shop@heatica.com</a><a class="button button--primary" href="tel:+48570909091">+48 570 909 091</a></div></div>
 </div>
 </section>
 </main>
@@ -987,21 +965,5 @@ document.addEventListener('click',function(e){var a=e.target.closest?e.target.cl
 var v=a.getAttribute('data-value');var lang=cfg.cur?cfg.cur.split('-')[0]:'en';var cc=cfg.cur.indexOf('-')>-1?cfg.cur.split('-')[1]:'';
 if(['en','pl','uk','cs','sk','hu','bg'].indexOf(v)>-1){var c=cc?[v+'-'+cc]:[];c.push(v==='en'?'':v);c.push('');nav(pick(c));}
 else{var low=v.toLowerCase();if(low===(cc||'pl')){nav(cfg.cur);return;}nav(pick([lang+'-'+low,'en-'+low,lang==='en'?'':lang,'']));}},true);})();</script>
-<script data-mirror-contact="">(function(){var f=document.getElementById('ContactForm');if(!f)return;
-var ok=f.getAttribute('data-success'),fb=f.getAttribute('data-fallback'),to=f.getAttribute('data-mailto'),qt=f.getAttribute('data-quote');
-function banner(text,good){var d=document.createElement('div');d.className='form__message mirror-form-message';d.setAttribute('role','status');d.setAttribute('tabindex','-1');
-d.style.cssText='margin:0 0 2rem;padding:1.2rem 1.6rem;border:0.1rem solid '+(good?'#1a7f37':'#b3261e')+';border-radius:0.4rem;font-size:1.5rem;line-height:1.5';d.textContent=text;f.parentNode.insertBefore(d,f);d.focus();return d;}
-var q=new URLSearchParams(location.search);
-if(q.get('contact_posted')==='true'){banner(ok,true);f.style.display='none';}else if(q.get('contact_error')){banner(fb,false);}
-var p=q.get('product');var c=f.querySelector('[name="contact[Comment]"]');
-if(p&&c&&!c.value){c.value=qt.replace('{product}',p)+'\n';var lbl=c.parentNode.querySelector('label');if(lbl){lbl.classList.add('field__label--filled');}}
-f.addEventListener('submit',function(e){e.preventDefault();
-var old=f.parentNode.querySelector('.mirror-form-message');if(old)old.remove();
-var fd=new FormData(f);var btn=f.querySelector('[type=submit]');if(btn)btn.disabled=true;
-fetch(f.action,{method:'POST',body:fd,headers:{'Accept':'application/json'}}).then(function(r){return r.ok?r.json():Promise.reject(r);})
-.then(function(){f.style.display='none';banner(ok,true);})
-.catch(function(){if(btn)btn.disabled=false;banner(fb,false);
-var cm=fd.get('contact[Comment]')||'';var subj=encodeURIComponent((cm.split('\n')[0]||'Heatica').slice(0,90));
-var body=encodeURIComponent('Name: '+(fd.get('contact[Name]')||'')+'\nEmail: '+(fd.get('contact[email]')||'')+'\nPhone: '+(fd.get('contact[Phone number]')||'')+'\n\n'+cm);
-window.location.href='mailto:'+to+'?subject='+subj+'&body='+body;});});})();</script></body>
+</body>
 </html>
