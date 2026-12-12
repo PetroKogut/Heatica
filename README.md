@@ -23,8 +23,8 @@ It is designed to **replace** the Shopify site: hosting on Cloudflare Workers
 ## What works without Shopify
 
 Catalogue, variant picker (price + photo, `?variant=` deep links), galleries,
-language/country switcher, "Request a quote" flow into the contact form,
-contact form (Worker → e-mail via Resend, with a mailto fallback), related
+language/country switcher, "Request a quote" buttons that open a prefilled e-mail,
+contact page with e-mail/phone buttons (no form), related
 products, legal pages, sitemap/hreflang/canonical, clean URLs, 404 page,
 legacy-URL redirects. There is no cart, checkout, customer account, search
 or newsletter — the site is a catalogue with a quote request.

@@ -30,24 +30,6 @@ def shim_js(lang):
             "window.variantStrings=window.variantStrings||{addToCart:'',soldOut:'Sold out',unavailable:'Unavailable',unavailable_with_option:'[value] - Unavailable'};"
             "window.quickOrderListStrings=window.quickOrderListStrings||{};")
 
-CONTACT_JS = r"""(function(){var f=document.getElementById('ContactForm');if(!f)return;
-var ok=f.getAttribute('data-success'),fb=f.getAttribute('data-fallback'),to=f.getAttribute('data-mailto'),qt=f.getAttribute('data-quote');
-function banner(text,good){var d=document.createElement('div');d.className='form__message mirror-form-message';d.setAttribute('role','status');d.setAttribute('tabindex','-1');
-d.style.cssText='margin:0 0 2rem;padding:1.2rem 1.6rem;border:0.1rem solid '+(good?'#1a7f37':'#b3261e')+';border-radius:0.4rem;font-size:1.5rem;line-height:1.5';d.textContent=text;f.parentNode.insertBefore(d,f);d.focus();return d;}
-var q=new URLSearchParams(location.search);
-if(q.get('contact_posted')==='true'){banner(ok,true);f.style.display='none';}else if(q.get('contact_error')){banner(fb,false);}
-var p=q.get('product');var c=f.querySelector('[name="contact[Comment]"]');
-if(p&&c&&!c.value){c.value=qt.replace('{product}',p)+'\n';var lbl=c.parentNode.querySelector('label');if(lbl){lbl.classList.add('field__label--filled');}}
-f.addEventListener('submit',function(e){e.preventDefault();
-var old=f.parentNode.querySelector('.mirror-form-message');if(old)old.remove();
-var fd=new FormData(f);var btn=f.querySelector('[type=submit]');if(btn)btn.disabled=true;
-fetch(f.action,{method:'POST',body:fd,headers:{'Accept':'application/json'}}).then(function(r){return r.ok?r.json():Promise.reject(r);})
-.then(function(){f.style.display='none';banner(ok,true);})
-.catch(function(){if(btn)btn.disabled=false;banner(fb,false);
-var cm=fd.get('contact[Comment]')||'';var subj=encodeURIComponent((cm.split('\n')[0]||'Heatica').slice(0,90));
-var body=encodeURIComponent('Name: '+(fd.get('contact[Name]')||'')+'\nEmail: '+(fd.get('contact[email]')||'')+'\nPhone: '+(fd.get('contact[Phone number]')||'')+'\n\n'+cm);
-window.location.href='mailto:'+to+'?subject='+subj+'&body='+body;});});})();"""
-
 def locale_dir_href(page, prefix, sub):
     """relative href from `page` to `sub` (e.g. 'pages/contact-us.html') of the SAME locale,
     expressed locale-internally so that cloned country variants keep pointing inside themselves."""
@@ -156,7 +138,7 @@ def cta_home(soup, page, prefix, lang):
         heading = box.select_one('.banner__heading') if box else None
         title = heading.get_text(' ', strip=True) if heading else ''
         a.string = s('quote_cta', lang)
-        a['href'] = locale_dir_href(page, prefix, 'pages/contact-us.html') + '?product=' + quote(title)
+        a['href'] = quote_mailto(lang, title)
         a['data-mirror-cta'] = ''
         n += 1
     return n
@@ -170,7 +152,7 @@ def cta_product(soup, page, prefix, lang):
     title = title_el.get_text(' ', strip=True) if title_el else ''
     div = soup.new_tag('div', attrs={'class': 'product-form__buttons', 'data-mirror-cta': ''})
     a = soup.new_tag('a', attrs={'class': 'button button--full-width button--primary',
-                                 'href': locale_dir_href(page, prefix, 'pages/contact-us.html') + '?product=' + quote(title)})
+                                 'href': quote_mailto(lang, title)})
     a.string = s('quote_cta', lang); div.append(a)
     anchor = info.select_one('variant-selects') or info.select_one('[id^="price-"]')
     if anchor is None: return 0
@@ -236,35 +218,31 @@ def related_products(soup, page, prefix, lang, cards, membership):
 PHONE_RE = re.compile(r'\+48\s?570\s?909\s?091')
 MAIL_RE = re.compile(r'shop@heatica\.com|delivery@heatica\.com')
 
+CONTACT_MAIL, CONTACT_TEL, CONTACT_TEL_SHOWN = 'shop@heatica.com', '+48570909091', '+48 570 909 091'
+
+def quote_mailto(lang, product):
+    """mailto: link with the localized 'Quote request: <product>' subject."""
+    return f"mailto:{CONTACT_MAIL}?subject={quote(s('quote_subject', lang).replace('{product}', product))}"
+
 def contact_page(soup, page, prefix, lang):
+    """the contact form is gone (no server-side mail): two large e-mail / phone buttons take its place."""
+    for sc in soup.find_all('script', attrs={'data-mirror-contact': True}):
+        sc.decompose()
     form = soup.find('form', id='ContactForm')
-    if form is None: return 0
-    form['action'] = '/contact'
-    form['method'] = 'post'
-    form['data-success'] = s('contact_success', lang)
-    form['data-fallback'] = s('contact_fallback', lang)
-    form['data-quote'] = s('quote_subject', lang)
-    form['data-mailto'] = 'shop@heatica.com'
-    # Shopify translated the field *names* on some locales (contact[Nazwa] ...); the Worker and the
-    # inline script read the English names, so normalise them by element id.
-    for fid, nm in (('ContactForm-name', 'contact[Name]'), ('ContactForm-email', 'contact[email]'),
-                    ('ContactForm-phone', 'contact[Phone number]'), ('ContactForm-body', 'contact[Comment]')):
-        el = form.find(id=fid)
-        if el is not None:
-            el['name'] = nm
-    for name, val in (('lang', lang), ('page', clean_url(prefix, locale_of_page(page)[1]))):
-        inp = form.find('input', attrs={'name': name})
-        if inp is None:
-            inp = soup.new_tag('input', type='hidden', attrs={'name': name}); form.insert(0, inp)
-        inp['value'] = val
-    if form.find('input', attrs={'name': 'website'}) is None:
-        hp = soup.new_tag('div', attrs={'class': 'visually-hidden', 'aria-hidden': 'true'})
-        hp.append(soup.new_tag('input', type='text', attrs={'name': 'website', 'tabindex': '-1', 'autocomplete': 'off'}))
-        form.insert(1, hp)
-    old = soup.find('script', attrs={'data-mirror-contact': True})
-    if old: old.decompose()
-    sc = soup.new_tag('script', attrs={'data-mirror-contact': ''}); sc.string = CONTACT_JS
-    soup.body.append(sc)
+    box = soup.find(attrs={'data-mirror-contact-box': True})
+    holder = (form or box)
+    if holder is not None:
+        wrap = holder.parent
+        for l in (wrap.find_parent('section') or wrap).find_all('link', href=re.compile(r'section-contact-form')):
+            l.decompose()
+        for h in wrap.find_all('h2', class_='visually-hidden'):
+            h.decompose()
+        new = soup.new_tag('div', attrs={'data-mirror-contact-box': '',
+                                         'style': 'display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:center'})
+        for href, label in (('mailto:' + CONTACT_MAIL, CONTACT_MAIL), ('tel:' + CONTACT_TEL, CONTACT_TEL_SHOWN)):
+            a = soup.new_tag('a', attrs={'class': 'button button--primary', 'href': href}); a.string = label
+            new.append(a)
+        holder.replace_with(new)
     # tappable phone / e-mail in the page body
     main = soup.find('main') or soup
     for node in list(main.find_all(string=True)):

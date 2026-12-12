@@ -11,7 +11,7 @@ re-runnable lives here.
 ```
 python3 tools/build.py              # all stages
 python3 tools/build.py countries srcset metadata links site check
-node tools/worker_test.mjs          # Worker: redirects, no-JS pickers, contact form (no network)
+node tools/worker_test.mjs          # Worker: redirects, no-JS pickers (no network)
 ```
 
 `tools/data/products/<handle>.json` is Shopify's product JSON captured while the

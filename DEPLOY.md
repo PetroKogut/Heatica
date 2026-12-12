@@ -1,8 +1,8 @@
 # Deploying heatica.com as a static site on Cloudflare Workers
 
 The repository root is the website. `wrangler.jsonc` serves it through
-Workers Static Assets; `worker/index.js` only handles the contact form and
-legacy-URL redirects. Everything else (clean URLs, 404 page, caching
+Workers Static Assets; `worker/index.js` only handles legacy-URL redirects
+and the no-JS language picker. Everything else (clean URLs, 404 page, caching
 headers) is configured declaratively.
 
 ## 1. Before switching Shopify off
@@ -42,8 +42,7 @@ nothing about the deployment changes at cut-over.
 `wrangler.jsonc` sets the compatibility flag `assets_navigation_has_no_effect`.
 Do not remove it: without it Cloudflare answers browser navigations that
 miss an asset with the 404 page directly and the Worker (legacy redirects,
-no-JS contact form, no-JS language picker) never runs. The `ratelimits`
-binding throttles the contact form to 5 submissions per minute per IP.
+no-JS language picker) never runs.
 
 Smoke-test on the workers.dev URL (`curl -sI -H 'Sec-Fetch-Mode: navigate' …`
 and a real browser; the assets layer answers 307/308 for its own redirects,
@@ -60,31 +59,16 @@ the Worker answers 301/302):
 - a product page: pick a variant → price and photo change, URL gains `?variant=`; open that URL directly
 - `/cs` (and `/hu`, `/bg`): the header shows Polsko/Lengyelország/Полша; tapping that already-selected
   country stays on the page, tapping Austria goes to `/en-at`, picking a language keeps the page
-- the contact page in two locales, one of them `/pl/pages/contact-us` (see §3 for the two modes); the response headers on `/` include the `_headers` security headers
+- the contact page: e-mail and phone buttons; a product's "Request a quote" opens a prefilled e-mail; the response headers on `/` include the `_headers` security headers
 - the workers.dev host sends `X-Robots-Tag: noindex` (the `_headers` rule), so the preview is never indexed
 
-## 3. Contact form e-mail (Resend) — do this BEFORE the DNS change
+## 3. Contact (no form, no mail service)
 
-The form posts to `/contact`; the Worker turns it into an e-mail via
-[Resend](https://resend.com) (free tier: 100 e-mails/day, 3 000/month).
-The sender is `noreply@heatica.com`, which Resend accepts only after the
-domain is verified — so verification is a prerequisite of the cut-over.
-
-1. Create a Resend account (use `shop@heatica.com` as the account e-mail),
-   add the domain `heatica.com` and publish the DNS records it shows: a
-   DKIM TXT record (`resend._domainkey`) and the Return-Path records on
-   `send.heatica.com`. Create the `send` MX/TXT records explicitly — the zone
-   has a wildcard MX pointing at Fastmail that would otherwise answer for that
-   name. Your own MX/SPF/DMARC records stay untouched. Wait for **Verified**.
-2. Store the API key as a Worker secret: `npx wrangler secret put RESEND_API_KEY`
-   (or Worker → Settings → Variables and Secrets in the dashboard).
-3. Optional: change `CONTACT_TO` / `CONTACT_FROM` in `wrangler.jsonc`.
-4. Submit one test from the workers.dev URL and confirm it arrives in
-   `shop@heatica.com` with the visitor's address as Reply-To.
-
-Until the key is configured (or if Resend rejects a message) the Worker
-answers 503/502 and the page falls back to opening the visitor's e-mail
-client with the message prefilled, so the form is never a dead end.
+The site has no contact form. The contact page shows the shop e-mail and
+phone as buttons, and every "Request a quote" button is a `mailto:` link
+with a localized subject naming the product. Nothing is sent server-side,
+so there is no mail provider, API key or spam protection to maintain.
+Shopify's old `/contact` endpoint redirects to the contact page.
 
 ## 4. Custom domain cut-over
 
@@ -101,7 +85,7 @@ minutes as long as the store is still open.
    no gap because the swap is atomic). Do not add `www` here.
 3. DNS: delete `CNAME www → shops.myshopify.com` and
    `CNAME account → shops.myshopify.com`. **Leave MX, TXT (SPF, DKIM, DMARC,
-   site verification, Resend) and every other record untouched.**
+   site verification) and every other record untouched.**
 4. `www.heatica.com`: create a proxied placeholder record
    (`A www → 192.0.2.1`, orange cloud) and a Redirect Rule
    (Rules → Redirect Rules → *Create*): when
@@ -114,7 +98,7 @@ minutes as long as the store is still open.
    mail/other subdomains are unaffected); do not enable HSTS preload.
 6. Verify from outside: `curl -I https://heatica.com/` → 200 with the security
    headers; `curl -I https://www.heatica.com/pl` → 301 to `https://heatica.com/pl`;
-   repeat the §2 smoke list on the real domain; send one contact form.
+   repeat the §2 smoke list on the real domain.
 7. In Shopify, remove heatica.com as the store domain, keep the plan alive
    for a day or two for forgotten exports, then close the store. Links in old
    e-mails to `account.heatica.com` stop working; update any marketing

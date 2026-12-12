@@ -3,7 +3,8 @@
  *
  * Static pages/assets are served by the Workers Assets layer (see wrangler.jsonc);
  * this script only runs for requests that do not match an asset:
- *   - POST /contact (and /<locale>/contact): the contact form (e-mail via Resend)
+ *   - /contact (Shopify's form endpoint): redirect to the contact page (the site has no form)
+ *   - POST /localization: no-JS fallback of the language/country pickers
  *   - legacy Shopify URLs: 301/302 to their static equivalents
  *   - everything else: the assets layer's 404 page
  */
@@ -72,56 +73,8 @@ async function handleLocalization(request, url) {
   return redirect(`${url.origin}${dest}`, 303);
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-
 function redirect(location, status) {
   return new Response(null, { status, headers: { location, ...SEC_HEADERS } });
-}
-
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...SEC_HEADERS } });
-}
-
-async function handleContact(request, env, url) {
-  let form;
-  if (Number(request.headers.get('content-length') || 0) > 32768) return json({ ok: false, error: 'too_long' }, 413);
-  try { form = await request.formData(); } catch (e) { return json({ ok: false, error: 'bad_request' }, 400); }
-  const f = (k) => (form.get(k) || '').toString().trim();
-  const wantsJson = (request.headers.get('accept') || '').includes('application/json');
-  const page = SAFE_PATH.test(f('page')) && !f('page').startsWith('//') ? f('page') : '/pages/contact-us';
-  const back = (q) => redirect(`${url.origin}${page}?${q}#ContactForm`, 303);
-  const done = () => wantsJson ? json({ ok: true }) : back('contact_posted=true');
-  const fail = (error, status) => wantsJson ? json({ ok: false, error }, status) : back(`contact_error=${error}`);
-
-  if (f('website')) return done();                       // honeypot: pretend success
-  if (env.CONTACT_LIMITER) {                              // 5 submissions / minute / IP (Workers rate-limit binding)
-    try {
-      const { success } = await env.CONTACT_LIMITER.limit({ key: request.headers.get('cf-connecting-ip') || 'unknown' });
-      if (!success) return fail('rate_limited', 429);
-    } catch (e) { /* limiter unavailable: let the request through */ }
-  }
-  const clean = (s) => s.replace(/[\r\n]+/g, ' ').trim();
-  const name = clean(f('contact[Name]') || f('contact[Nazwa]')), email = clean(f('contact[email]')), phone = clean(f('contact[Phone number]') || f('contact[Numer telefonu]')), comment = f('contact[Comment]') || f('contact[Komentarz]');
-  if (!email || !EMAIL_RE.test(email) || email.length > 254 || (!comment && !name)) return fail('invalid', 422);
-  if (comment.length > 5000 || name.length > 200 || phone.length > 50 || f('lang').length > 10) return fail('too_long', 422);
-
-  if (!env.RESEND_API_KEY) return fail('not_configured', 503);
-
-  const to = (env.CONTACT_TO || 'shop@heatica.com').split(',').map((s) => s.trim());
-  const subject = `[heatica.com] ${(comment.split(/\r?\n/)[0].trim() || 'Contact form').slice(0, 90)}`;
-  const text = [`Name: ${name}`, `E-mail: ${email}`, `Phone: ${phone}`, `Language: ${clean(f('lang'))}`, `Page: ${page}`, '', comment].join('\n');
-  try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: env.CONTACT_FROM || 'Heatica Website <onboarding@resend.dev>', to, reply_to: email, subject, text }),
-    });
-    if (!res.ok) return fail('send_failed', 502);
-  } catch (e) {
-    return fail('send_failed', 502);
-  }
-  return done();
 }
 
 export default {
@@ -136,7 +89,6 @@ export default {
 
     const contact = new RegExp(`^(/${LOCALE})?/contact/?$`).exec(path);
     if (contact) {
-      if (request.method === 'POST') return handleContact(request, env, url);
       return redirect(`${url.origin}${contact[1] || ''}/pages/contact-us`, 302);
     }
     if (new RegExp(`^(/${LOCALE})?/localization/?$`).test(path)) {

@@ -27,7 +27,7 @@ def sitemap(today):
 
 def robots():
     (ROOT / 'robots.txt').write_text(
-        'User-agent: *\nAllow: /\nDisallow: /contact\n\n'
+        'User-agent: *\nAllow: /\n\n'
         f'Sitemap: {SITE}/sitemap.xml\n', encoding='utf-8')
 
 def not_found():

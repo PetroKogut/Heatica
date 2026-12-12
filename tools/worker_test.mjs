@@ -63,29 +63,9 @@ for (const [ret, fields, expect] of picks) {
   check(got === expect, `localization ${ret} ${JSON.stringify(fields)}`, got);
 }
 
-// contact form
-const fd = new FormData(); fd.set('contact[Name]', 'T'); fd.set('contact[email]', 'a@b.co'); fd.set('contact[Comment]', 'Hi\r\nthere'); fd.set('page', '/pl/pages/contact-us');
-r = await worker.fetch(new Request(O + '/contact', { method: 'POST', body: fd, headers: { accept: 'application/json' } }), env);
-check(r.status === 503, 'contact json without key', `${r.status} ${await r.text()}`);
-r = await worker.fetch(new Request(O + '/contact', { method: 'POST', body: fd }), env);
-check(r.status === 303 && r.headers.get('location') === O + '/pl/pages/contact-us?contact_error=not_configured#ContactForm', 'contact no-js without key', r.headers.get('location'));
-const bad = new FormData(); bad.set('contact[email]', 'nope'); bad.set('page', '//evil.com/x');
-r = await worker.fetch(new Request(O + '/contact', { method: 'POST', body: bad }), env);
-check(r.status === 303 && r.headers.get('location') === O + '/pages/contact-us?contact_error=invalid#ContactForm', 'contact invalid + unsafe page', r.headers.get('location'));
-const hp = new FormData(); hp.set('contact[email]', 'a@b.co'); hp.set('contact[Comment]', 'x'); hp.set('website', 'spam');
-r = await worker.fetch(new Request(O + '/contact', { method: 'POST', body: hp, headers: { accept: 'application/json' } }), env);
-check(r.status === 200, 'honeypot pretends success', String(r.status));
-
-// Polish field names (Shopify translated them) are accepted too
-const plf = new FormData(); plf.set('contact[Nazwa]', 'T'); plf.set('contact[email]', 'a@b.co'); plf.set('contact[Komentarz]', 'x'); plf.set('page', '/pl/pages/contact-us');
-r = await worker.fetch(new Request(O + '/pl/contact', { method: 'POST', body: plf, headers: { accept: 'application/json' } }), env);
-check(r.status === 503, 'contact with Polish field names reaches the send step', `${r.status} ${await r.text()}`);
-const longp = new FormData(); longp.set('contact[email]', 'a@b.co'); longp.set('contact[Comment]', 'x'); longp.set('contact[Phone number]', '1'.repeat(60));
-r = await worker.fetch(new Request(O + '/contact', { method: 'POST', body: longp, headers: { accept: 'application/json' } }), env);
-check(r.status === 422, 'oversized phone rejected', `${r.status} ${await r.text()}`);
-const big = new Request(O + '/contact', { method: 'POST', body: longp, headers: { accept: 'application/json', 'content-length': '40000' } });
-if (big.headers.get('content-length')) { r = await worker.fetch(big, env); check(r.status === 413, 'oversized body rejected', String(r.status)); }
-else console.log('skip oversized-body case (runtime drops content-length)');
+// the contact form is gone: Shopify's endpoint only redirects to the contact page
+r = await worker.fetch(new Request(O + '/pl/contact', { method: 'POST', body: new FormData() }), env);
+check(r.status === 302 && r.headers.get('location') === O + '/pl/pages/contact-us', 'POST /pl/contact redirects', `${r.status} ${r.headers.get('location')}`);
 r = await worker.fetch(new Request(O + '/cdn/shop/files/missing-x.webp'), env);
 check(r.status === 404 && r.headers.get('cache-control') === 'no-store', 'asset miss is not cacheable', `${r.status} ${r.headers.get('cache-control')}`);
 r = await worker.fetch(new Request(O + '/cdn/shop/files/present.webp'), env);
