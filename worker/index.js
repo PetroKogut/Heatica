@@ -12,7 +12,23 @@
 const LOCALE = '(?:pl|uk|cs|sk|hu|bg|[a-z]{2}-[a-z]{2})';
 const LEGAL = 'privacy-policy|terms-of-service|cookie-policy|acceptable-use-policy';
 
+// URLs of the pre-Shopify shop (from Shopify's URL-redirect export): /pl/products/drop-x-247.html,
+// /en/menu/outdoor-spa-156.html, /drop-lampi, /jacuzzi ... Polish ones land on the Polish locale.
+const HANDLES = ['drop-fire', 'drop-lahde', 'drop-lampi-compact', 'drop-lampi', 'drop-lodge', 'drop-piasara', 'drop-s',
+  'drop-sauna', 'drop-vuolle-compact', 'drop-vuolle', 'drop-x'];
+const OLD_LANG = { pl: '/pl', en: '', de: '', cs: '/cs' };
+function oldProduct(lang, slug) {
+  const s = slug.replace(/-\d+$/, '').replace(/^drop-pisara/, 'drop-piasara').replace(/^(drop-vuolle)-(?:white|szary)$/, '$1');
+  const base = OLD_LANG[lang] ?? '';
+  return HANDLES.includes(s) ? `${base}/products/${s}` : `${base}/collections/drop-spa`;
+}
+
 const REDIRECTS = [
+  [new RegExp('^/(pl|en|de)/products/([a-z0-9-]+)\\.html$'), (m) => oldProduct(m[1], m[2]), 301, false],
+  [new RegExp('^/(pl|en|de)/menu/[^/]+\\.html$'), (m) => `${OLD_LANG[m[1]]}/collections/drop-spa`, 301, false],
+  [new RegExp('^/products/([a-z0-9-]+-\\d+)\\.html$'), (m) => oldProduct('en', m[1]), 301, false],
+  [new RegExp(`^(?:/(cs))?/(${HANDLES.join('|')})/?$`), (m) => oldProduct(m[1] || 'en', m[2]), 301, false],
+  [new RegExp('^/(?:outdoor|jacuzzi)/?$'), () => '/collections/drop-spa', 301, false],
   // Switzerland locales were retired
   [new RegExp('^/en-ch(?:/(.*))?$'), (m) => '/' + (m[1] || ''), 301],
   [new RegExp('^/uk-ch(?:/(.*))?$'), (m) => '/uk' + (m[1] ? '/' + m[1] : ''), 301],

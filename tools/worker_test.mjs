@@ -31,6 +31,16 @@ for (const [method, path, status, expect] of redirects) {
   const ok = res.status === status && (expect === 'ASSET' ? (await res.text()).startsWith('ASSET') : loc === O + expect);
   check(ok, `${method} ${path}`, `${res.status} ${loc}`);
 }
+// every row of Shopify's URL-redirect export must land on an existing page of the right product
+const csv = (await import('node:fs')).readFileSync(new URL('./data/shopify_redirects.csv', import.meta.url), 'utf8').trim().split('\n').slice(1);
+for (const row of csv) {
+  const [from, to] = row.split(',');
+  const want = new URL(to, O).pathname;
+  const res = await worker.fetch(new Request(O + from), env);
+  const got = new URL(res.headers.get('location') || O + '/none').pathname.replace(/^\/(pl|cs)(?=\/)/, '');
+  if (!(res.status === 301 && got === want)) check(false, `old URL ${from}`, `${res.status} ${res.headers.get('location')} (expected ${want})`);
+}
+check(true, `${csv.length} old-shop URLs`, 'redirect to the expected page');
 let r = await worker.fetch(new Request('https://www.heatica.com/pl/products/drop-x?variant=1'), env);
 check(r.status === 301 && r.headers.get('location') === O + '/pl/products/drop-x?variant=1', 'www -> apex', r.headers.get('location'));
 
