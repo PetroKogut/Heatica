@@ -58,7 +58,7 @@ the Worker answers 301/302):
 - `/does-not-exist` → the branded 404 page, HTTP 404
 - a product page: pick a variant → price and photo change, URL gains `?variant=`; open that URL directly
 - `/cs` (and `/hu`, `/bg`): the header shows Polsko/Lengyelország/Полша; tapping that already-selected
-  country stays on the page, tapping France goes to `/en-fr`, picking a language keeps the page
+  country stays on the page, tapping Croatia goes to `/en-hr`, picking a language keeps the page
 - the contact page: e-mail and phone buttons; a product's "Request a quote" opens a prefilled e-mail; the response headers on `/` include the `_headers` security headers
 - the workers.dev host sends `X-Robots-Tag: noindex` (the `_headers` rule), so the preview is never indexed
 
@@ -128,7 +128,7 @@ privacy-friendly, cookieless tool (Cloudflare Web Analytics, Plausible) via
 - Content lives in the HTML files; the seven language locales
   (`index.html`+root, `pl/`, `uk/`, `cs/`, `sk/`, `hu/`, `bg/`) are the sources.
   After editing a source page run `python3 tools/build.py content countries metadata links site check`
-  to regenerate the 28 country variants and the sitemap, then commit; Workers
+  to regenerate the 16 country variants and the sitemap, then commit; Workers
   Builds deploys `main` automatically (or run `npx wrangler deploy`).
 - Prices/variants were last synchronised with Shopify on the build date in
   `sitemap.xml`; `python3 tools/build.py variants` refreshes them while the

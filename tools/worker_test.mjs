@@ -11,6 +11,9 @@ const redirects = [
   ['GET', '/en-ch/products/drop-x', 301, '/products/drop-x'],
   ['GET', '/uk-ch', 301, '/uk'],
   ['GET', '/en-at', 301, '/'],
+  ['GET', '/en-fr/products/drop-x', 301, '/products/drop-x'],
+  ['GET', '/uk-lt', 301, '/uk'],
+  ['GET', '/en-ie/collections/drop-spa', 301, '/collections/drop-spa'],
   ['GET', '/en-at/products/drop-x', 301, '/products/drop-x'],
   ['GET', '/uk-at/pages/contact-us', 301, '/uk/pages/contact-us'],
   ['GET', '/uk-pl/collections/sauna/products/drop-x', 301, '/uk-pl/products/drop-x'],
@@ -23,7 +26,7 @@ const redirects = [
   ['GET', '/hu/products/krazek-p2500-d-34-mm-kwiatka-psa', 301, '/hu/collections/accessories'],
   ['GET', '/sitemap_products_1.xml?from=1&to=2', 301, '/sitemap.xml'],
   ['GET', '/contact', 302, '/pages/contact-us'],
-  ['GET', '/uk-fr/contact', 302, '/uk-fr/pages/contact-us'],
+  ['GET', '/uk-hr/contact', 302, '/uk-hr/pages/contact-us'],
   ['GET', '/blogs/news/post', 301, '/'],
   ['GET', '/products/drop-fire', 200, 'ASSET'],
   ['GET', '/pl/collections/drop-spa', 200, 'ASSET'],
@@ -58,18 +61,18 @@ const picks = [
   ['/', { country_code: 'PL' }, '303 /'],                      // the presented country is a no-op
   ['/cs', { country_code: 'PL' }, '303 /cs'],
   ['/hu/pages/contact-us', { country_code: 'PL' }, '303 /hu/pages/contact-us'],
-  ['/en-fr', { country_code: 'FR' }, '303 /en-fr'],
+  ['/en-hr', { country_code: 'HR' }, '303 /en-hr'],
   ['/sk-sk/products/drop-x', { country_code: 'SK' }, '303 /sk-sk/products/drop-x'],
-  ['/', { country_code: 'FR' }, '303 /en-fr'],
-  ['/cs', { country_code: 'FR' }, '303 /en-fr'],                // no cs-fr locale: English for France
+  ['/', { country_code: 'HR' }, '303 /en-hr'],
+  ['/cs', { country_code: 'HR' }, '303 /en-hr'],                // no cs-hr locale: English for Croatia
   ['/cs', { country_code: 'DE' }, '303 /cs'],                   // no locale for Germany: stay
-  ['/uk-fr/products/drop-fire', { country_code: 'PL' }, '303 /uk-pl/products/drop-fire'],
+  ['/uk-hr/products/drop-fire', { country_code: 'PL' }, '303 /uk-pl/products/drop-fire'],
   ['/', { locale_code: 'cs' }, '303 /cs'],
   ['/en-pl/products/drop-x', { locale_code: 'uk' }, '303 /uk-pl/products/drop-x'],
-  ['/en-fr', { locale_code: 'cs' }, '303 /cs'],                 // no cs-fr: language wins
-  ['/pl\nSet-Cookie: a=b', { country_code: 'FR' }, '303 /en-fr'], // hostile return_to is dropped, the pick still applies
+  ['/en-hr', { locale_code: 'cs' }, '303 /cs'],                 // no cs-hr: language wins
+  ['/pl\nSet-Cookie: a=b', { country_code: 'HR' }, '303 /en-hr'], // hostile return_to is dropped, the pick still applies
   ['https://evil.example/x', { locale_code: 'cs' }, '303 /cs'],
-  ['//evil.example/x', { country_code: 'FR' }, '303 /en-fr'],
+  ['//evil.example/x', { country_code: 'HR' }, '303 /en-hr'],
 ];
 for (const [ret, fields, expect] of picks) {
   const got = await loc(ret, fields);

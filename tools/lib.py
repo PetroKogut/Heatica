@@ -12,16 +12,10 @@ NBSP = ' '
 LANG_PREFIXES = ['', 'pl', 'uk', 'cs', 'sk', 'hu', 'bg']
 # country variants: prefix -> (language prefix it is cloned from, ISO country)
 COUNTRY_VARIANTS = {
-    'en-fr': ('', 'FR'), 'uk-fr': ('uk', 'FR'),
-    'en-nl': ('', 'NL'), 'uk-nl': ('uk', 'NL'),
-    'en-it': ('', 'IT'), 'uk-it': ('uk', 'IT'),
     'pl-pl': ('pl', 'PL'), 'en-pl': ('', 'PL'), 'uk-pl': ('uk', 'PL'),
-    'en-dk': ('', 'DK'), 'uk-dk': ('uk', 'DK'),
     'en-bg': ('', 'BG'), 'uk-bg': ('uk', 'BG'), 'bg-bg': ('bg', 'BG'),
     'en-hr': ('', 'HR'), 'uk-hr': ('uk', 'HR'),
     'en-hu': ('', 'HU'), 'uk-hu': ('uk', 'HU'), 'hu-hu': ('hu', 'HU'),
-    'en-ie': ('', 'IE'), 'uk-ie': ('uk', 'IE'),
-    'en-lt': ('', 'LT'), 'uk-lt': ('uk', 'LT'),
     'en-si': ('', 'SI'), 'uk-si': ('uk', 'SI'),
     'en-sk': ('', 'SK'), 'uk-sk': ('uk', 'SK'), 'sk-sk': ('sk', 'SK'),
 }

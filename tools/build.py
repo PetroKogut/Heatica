@@ -8,7 +8,7 @@ Stages (in order):
   content   content fixes on the 7 language source locales (footer, CTA, related products, contact form, ...)
   pages     legal/extra pages from tools/data/extra_pages_en.json (+ per-language translations)
   variants  re-fetch live variant data for product pages (needs network to heatica.com)
-  countries regenerate the 28 country variants from their language sources
+  countries regenerate the 16 country variants from their language sources
   srcset    rebuild responsive images from on-disk renditions
   rename    rename 'name.ext@v=..&width=..' assets to 'name.v...w....ext' and rewrite references
   metadata  canonical / hreflang / og / JSON-LD
