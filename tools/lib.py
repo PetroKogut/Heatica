@@ -13,11 +13,11 @@ LANG_PREFIXES = ['', 'pl', 'uk', 'cs', 'sk', 'hu', 'bg']
 # country variants: prefix -> (language prefix it is cloned from, ISO country)
 COUNTRY_VARIANTS = {
     'pl-pl': ('pl', 'PL'), 'en-pl': ('', 'PL'), 'uk-pl': ('uk', 'PL'),
-    'en-bg': ('', 'BG'), 'uk-bg': ('uk', 'BG'), 'bg-bg': ('bg', 'BG'),
+    'en-bg': ('', 'BG'), 'bg-bg': ('bg', 'BG'),
     'en-hr': ('', 'HR'), 'uk-hr': ('uk', 'HR'),
-    'en-hu': ('', 'HU'), 'uk-hu': ('uk', 'HU'), 'hu-hu': ('hu', 'HU'),
+    'en-hu': ('', 'HU'), 'hu-hu': ('hu', 'HU'),
     'en-si': ('', 'SI'), 'uk-si': ('uk', 'SI'),
-    'en-sk': ('', 'SK'), 'uk-sk': ('uk', 'SK'), 'sk-sk': ('sk', 'SK'),
+    'en-sk': ('', 'SK'), 'sk-sk': ('sk', 'SK'),
 }
 PREFIXES = LANG_PREFIXES + list(COUNTRY_VARIANTS)
 LANG_NAMES = {'': 'English', 'pl': 'Polski', 'uk': 'Українська', 'cs': 'Čeština',

@@ -11,14 +11,14 @@ It is designed to **replace** the Shopify site: hosting on Cloudflare Workers
 |------|------|
 | `index.html`, `products/`, `collections/`, `pages/` | English (default) locale — a **source** locale |
 | `pl/`, `uk/`, `cs/`, `sk/`, `hu/`, `bg/` + `pl.html` … | the other six language **source** locales |
-| `en-hr/`, `uk-pl/`, `bg-bg/`, … + `en-hr.html` … | 16 country variants, generated from the sources (do not edit by hand) |
+| `en-hr/`, `uk-pl/`, `bg-bg/`, … + `en-hr.html` … | 13 country variants, generated from the sources (do not edit by hand) |
 | `cdn/` | theme assets and images (`name.v<version>.w<width>.ext`) |
 | `sitemap.xml`, `robots.txt`, `404.html`, `_headers` | generated host files |
 | `worker/index.js`, `wrangler.jsonc`, `.assetsignore` | Cloudflare Workers deployment |
 | `tools/` | reproducible build pipeline, see [`tools/README.md`](tools/README.md) |
 | `.github/workflows/deploy-pages.yml` | preview deployment to GitHub Pages (not for production) |
 
-23 locales, 25 pages each: home, 11 products, 4 collections, 9 info/legal pages.
+20 locales, 25 pages each: home, 11 products, 4 collections, 9 info/legal pages.
 
 ## What works without Shopify
 

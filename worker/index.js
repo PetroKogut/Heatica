@@ -31,7 +31,7 @@ const REDIRECTS = [
   [new RegExp('^/(?:outdoor|jacuzzi)/?$'), () => '/collections/drop-spa', 301, false],
   // retired country locales
   [new RegExp('^/en-(?:ch|at|fr|nl|it|dk|ie|lt)(?:/(.*))?$'), (m) => '/' + (m[1] || ''), 301],
-  [new RegExp('^/uk-(?:ch|at|fr|nl|it|dk|ie|lt)(?:/(.*))?$'), (m) => '/uk' + (m[1] ? '/' + m[1] : ''), 301],
+  [new RegExp('^/uk-(?:ch|at|fr|nl|it|dk|ie|lt|bg|hu|sk)(?:/(.*))?$'), (m) => '/uk' + (m[1] ? '/' + m[1] : ''), 301],
   // Shopify-only surfaces -> locale home
   [new RegExp(`^(/${LOCALE})?/(?:cart|checkout|checkouts|account|customer_authentication|orders|apps|services|tools|admin|search)(?:/.*)?$`), (m) => (m[1] || '/'), 302],
   // collection-scoped product URLs
@@ -54,8 +54,8 @@ const REDIRECTS = [
 ];
 
 const PREFIXES = ['', 'pl', 'uk', 'cs', 'sk', 'hu', 'bg',
-  'pl-pl', 'en-pl', 'uk-pl', 'en-bg', 'uk-bg', 'bg-bg', 'en-hr', 'uk-hr', 'en-hu', 'uk-hu', 'hu-hu',
-  'en-si', 'uk-si', 'en-sk', 'uk-sk', 'sk-sk'];
+  'pl-pl', 'en-pl', 'uk-pl', 'en-bg', 'bg-bg', 'en-hr', 'uk-hr', 'en-hu', 'hu-hu',
+  'en-si', 'uk-si', 'en-sk', 'sk-sk'];
 const LANGS = ['en', 'pl', 'uk', 'cs', 'sk', 'hu', 'bg'];
 const DEFAULT_COUNTRY = 'pl';   // country presented by the source locales (tools/content.py DEFAULT_COUNTRY)
 

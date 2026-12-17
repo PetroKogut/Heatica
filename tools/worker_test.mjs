@@ -13,6 +13,8 @@ const redirects = [
   ['GET', '/en-at', 301, '/'],
   ['GET', '/en-fr/products/drop-x', 301, '/products/drop-x'],
   ['GET', '/uk-lt', 301, '/uk'],
+  ['GET', '/uk-bg/products/drop-s', 301, '/uk/products/drop-s'],
+  ['GET', '/uk-sk', 301, '/uk'],
   ['GET', '/en-ie/collections/drop-spa', 301, '/collections/drop-spa'],
   ['GET', '/en-at/products/drop-x', 301, '/products/drop-x'],
   ['GET', '/uk-at/pages/contact-us', 301, '/uk/pages/contact-us'],
