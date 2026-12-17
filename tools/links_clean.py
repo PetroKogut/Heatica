@@ -3,7 +3,7 @@ import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__
 teach the locale switcher the same, so navigation never bounces through a
 redirect."""
 import json, re
-from lib import all_pages, load, save
+from lib import all_pages, load, save, PREFIXES
 
 LOCALE_JS = r"""(function(){var d=document.getElementById('mirror-locale-cfg');if(!d)return;var cfg=JSON.parse(d.textContent);var P=cfg.prefixes;
 function nav(p){var url=cfg.sub?cfg.root+(p?p+'/':'')+cfg.sub:cfg.root+(p||'');if(!url)url='./';location.href=url;}
@@ -37,6 +37,7 @@ def process(page):
     if cfg and cfg.string:
         d = json.loads(cfg.string)
         d['sub'] = re.sub(r'\.html$', '', d.get('sub', ''))
+        d['prefixes'] = list(PREFIXES)   # retired locales drop out of the switcher
         cfg.string = json.dumps(d, ensure_ascii=False)
     rt = soup.find('script', attrs={'data-mirror-locale': True})
     if rt is not None:
