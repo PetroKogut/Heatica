@@ -29,9 +29,9 @@ const REDIRECTS = [
   [new RegExp('^/products/([a-z0-9-]+-\\d+)\\.html$'), (m) => oldProduct('en', m[1]), 301, false],
   [new RegExp(`^(?:/(cs))?/(${HANDLES.join('|')})/?$`), (m) => oldProduct(m[1] || 'en', m[2]), 301, false],
   [new RegExp('^/(?:outdoor|jacuzzi)/?$'), () => '/collections/drop-spa', 301, false],
-  // Switzerland locales were retired
-  [new RegExp('^/en-ch(?:/(.*))?$'), (m) => '/' + (m[1] || ''), 301],
-  [new RegExp('^/uk-ch(?:/(.*))?$'), (m) => '/uk' + (m[1] ? '/' + m[1] : ''), 301],
+  // Switzerland and Austria locales were retired
+  [new RegExp('^/en-(?:ch|at)(?:/(.*))?$'), (m) => '/' + (m[1] || ''), 301],
+  [new RegExp('^/uk-(?:ch|at)(?:/(.*))?$'), (m) => '/uk' + (m[1] ? '/' + m[1] : ''), 301],
   // Shopify-only surfaces -> locale home
   [new RegExp(`^(/${LOCALE})?/(?:cart|checkout|checkouts|account|customer_authentication|orders|apps|services|tools|admin|search)(?:/.*)?$`), (m) => (m[1] || '/'), 302],
   // collection-scoped product URLs
@@ -53,7 +53,7 @@ const REDIRECTS = [
   [new RegExp(`^(/${LOCALE})?/sitemap_[a-z_]+(?:_\\d+)?\\.xml$`), () => '/sitemap.xml', 301, false],
 ];
 
-const PREFIXES = ['', 'pl', 'uk', 'cs', 'sk', 'hu', 'bg', 'en-at', 'uk-at', 'en-fr', 'uk-fr', 'en-nl', 'uk-nl', 'en-it', 'uk-it',
+const PREFIXES = ['', 'pl', 'uk', 'cs', 'sk', 'hu', 'bg', 'en-fr', 'uk-fr', 'en-nl', 'uk-nl', 'en-it', 'uk-it',
   'pl-pl', 'en-pl', 'uk-pl', 'en-dk', 'uk-dk', 'en-bg', 'uk-bg', 'bg-bg', 'en-hr', 'uk-hr', 'en-hu', 'uk-hu', 'hu-hu',
   'en-ie', 'uk-ie', 'en-lt', 'uk-lt', 'en-si', 'uk-si', 'en-sk', 'uk-sk', 'sk-sk'];
 const LANGS = ['en', 'pl', 'uk', 'cs', 'sk', 'hu', 'bg'];

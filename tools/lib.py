@@ -12,7 +12,6 @@ NBSP = ' '
 LANG_PREFIXES = ['', 'pl', 'uk', 'cs', 'sk', 'hu', 'bg']
 # country variants: prefix -> (language prefix it is cloned from, ISO country)
 COUNTRY_VARIANTS = {
-    'en-at': ('', 'AT'), 'uk-at': ('uk', 'AT'),
     'en-fr': ('', 'FR'), 'uk-fr': ('uk', 'FR'),
     'en-nl': ('', 'NL'), 'uk-nl': ('uk', 'NL'),
     'en-it': ('', 'IT'), 'uk-it': ('uk', 'IT'),
